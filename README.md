@@ -1,16 +1,86 @@
 # Resume Screening & Skill Matching System
-This project automates resume screening by comparing resumes with job descriptions using basic NLP techniques.
+
+This project automates resume screening by comparing resumes with job descriptions using basic **NLP techniques**.
+---
 
 ## Objective
-To generate a match score and identify skill gaps between a resume and a job description.
+
+To generate a **match score** and identify **skill gaps** between a resume and a job description.
+
+---
 
 ## Tech Stack
-- Python
-- NLP (TF-IDF)
-- GitHub
+
+* Python 3.11
+* Natural Language Processing (NLP)
+* TF-IDF Vectorization
+* Cosine Similarity
+* scikit-learn
+* Git & GitHub
+
+---
 
 ## Day 1 Progress
-- Project idea finalized
-- GitHub repository created
-- Basic project structure set up
-- Sample resume and job description added
+
+* Project idea finalized
+* GitHub repository created
+* Basic project structure set up
+* Sample resume and job description added
+
+---
+
+## Day 2 Progress
+
+* Text cleaning using NLP
+* Resume vs Job Description similarity using **TF-IDF**
+* Skill extraction from resume
+* Skill extraction from job description
+* Skill match percentage calculation
+* Working command-line output
+
+---
+
+## How It Works
+1. Resume and Job Description are loaded from text files
+2. Text is cleaned (lowercase, remove symbols, extra spaces)
+3. TF-IDF converts text into numerical vectors
+4. Cosine similarity calculates the match percentage
+5. Skills are extracted and compared
+6. Skill match percentage is calculated
+---
+
+##  How to Run the Project
+Make sure the python **3.11** is installed.
+```bash
+py -3.11 app.py
+```
+---
+
+## Sample Output
+
+```
+Resume vs Job Description Match Score:
+23.3 %
+
+Skills found in Resume:
+['python', 'c', 'sql', 'data science']
+
+Skills required in Job Description:
+['python', 'c', 'sql', 'machine learning']
+
+Matched Skills:
+['python', 'c', 'sql']
+
+Skill Match Percentage:
+75 %
+```
+
+---
+
+## Planned Enhancements
+
+* Resume ranking
+* Skill gap suggestions
+* Resume upload feature
+* Web interface using Flask
+* Advanced NLP models
