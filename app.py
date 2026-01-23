@@ -1,58 +1,43 @@
-SKILLS = ["python", "java", "c", "c++", "sql",
-        "machine learning", "deep learning",
-        "data science", "nlp",
-        "html", "css", "javascript",
-        "react", "node", "express",
-        "mongodb", "mysql",
-        "aws", "docker", "git"]
-
-from utils import clean_text, calculate_similarity, extract_skills
-
-# Load resume
+from utils import clean_text, calculate_similarity, extract_skills_from_jd, match_resume_skills
+# ------------------Load Files------------------
 with open("sample_data/resume.txt", "r", encoding="utf-8") as file:
     resume_text = file.read()
 
-# Load job description
 with open("sample_data/job_description.txt", "r", encoding="utf-8") as file:
     job_text = file.read()
 
-# Clean text
+# ------------------Clean Text------------------
 resume_cleaned = clean_text(resume_text)
 job_cleaned = clean_text(job_text)
 
+# ------------------Extract Skills------------------
+jd_skills = extract_skills_from_jd(job_cleaned)
+matched_skills, missing_skills = match_resume_skills(resume_cleaned, jd_skills)
 
-# Extract skills
-skills_list = [
-    "python", "java", "c", "sql", "machine learning",
-    "data science", "html", "css", "javascript",
-    "node", "react", "mongodb"
-]
-
-resume_skills = extract_skills(resume_cleaned, skills_list)
-job_skills = extract_skills(job_cleaned, skills_list)
-
-
-# Calculate similarity using utils
+# ------------------Calculate Similarity------------------
 match_percentage = calculate_similarity(resume_cleaned, job_cleaned)
 
+# ------------------Output------------------
 print("Resume vs Job Description Match Score:")
-print(match_percentage, "%")
-print("\nSkills found in Resume:")
-print(resume_skills)
+print(f"{match_percentage}%\n")
+
+print("Skills found in Resume:")
+print(matched_skills)
+
 print("\nSkills required in Job Description:")
-print(job_skills)
-
-# Skill match percentage
-matched_skills = set(resume_skills).intersection(set(job_skills))
-
-if len(job_skills) > 0:
-    skill_match_percentage = (len(matched_skills) / len(job_skills)) * 100
-else:
-    skill_match_percentage = 0
+print(jd_skills)
 
 print("\nMatched Skills:")
-print(list(matched_skills))
+print(matched_skills)
+
+print("\nMissing Skills (from JD):")
+print(missing_skills)
+
+# Skill match percentage
+if len(jd_skills) > 0:
+    skill_match_percentage = (len(matched_skills) / len(jd_skills)) * 100
+else:
+    skill_match_percentage=0
 
 print("\nSkill Match Percentage:")
-print(round(skill_match_percentage, 2), "%")
-
+print(f"{round(skill_match_percentage, 2)} %")
