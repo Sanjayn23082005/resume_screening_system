@@ -76,11 +76,12 @@ Skill Match Percentage:
 ```
 
 ---
+## Day 3 – Dynamic JD & Skill Gap Analysis
 
-## Planned Enhancements
-
-* Resume ranking
-* Skill gap suggestions
-* Resume upload feature
-* Web interface using Flask
-* Advanced NLP models
+1. Dynamic skill extraction from Job Description
+2. Resume skill matching with JD skills
+3. Identification of:
+4. Matched skills
+5. Missing skills
+6. Skill match percentage calculation
+7. Improved structured output
