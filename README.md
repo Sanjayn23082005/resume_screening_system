@@ -19,7 +19,6 @@ To generate a **match score** and identify **skill gaps** between a resume and a
 * Git & GitHub
 
 ---
-
 ## Day 1 Progress
 
 * Project idea finalized
@@ -85,3 +84,22 @@ Skill Match Percentage:
 5. Missing skills
 6. Skill match percentage calculation
 7. Improved structured output
+
+
+
+## Day 4 – Flask Web Application Integration
+
+* Converted the command-line resume screening system into a Flask web application
+* Implemented backend routing using `Flask`
+* Separated logic into:
+  * `app.py` – Flask routes and application flow
+  * `utils.py` – Resume processing, NLP, scoring, and ranking logic
+* Created a web interface using HTML and Jinja2 templates
+* Displayed the following results on the web UI:
+  * Job required skills
+  * Ranked resumes based on final score
+  * TF-IDF similarity score
+  * Skill match percentage
+  * Matched and missing skills
+* Successfully tested the application locally at:
+  * `http://127.0.0.1:5000/`

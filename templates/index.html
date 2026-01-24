@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Resume Screening System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            padding: 20px;
+        }
+        h1 {
+            color: #2c3e50;
+        }
+        .box {
+            background: white;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 6px;
+            box-shadow: 0 0 5px rgba(0,0,0,0.1);
+        }
+        ul {
+            padding-left: 20px;
+        }
+        .rank {
+            border-left: 5px solid #3498db;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>📄 Resume Screening & Ranking</h1>
+
+    <div class="box">
+        <h2>Job Required Skills</h2>
+        <ul>
+            {% for skill in jd_skills %}
+                <li>{{ skill }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <h2>Resume Ranking</h2>
+
+    {% for res in results %}
+    <div class="box rank">
+        <h3>Rank {{ loop.index }} : {{ res.resume }}</h3>
+        <p><strong>Final Score:</strong> {{ res.final_score }}%</p>
+        <p><strong>Similarity Score:</strong> {{ res.similarity_score }}%</p>
+        <p><strong>Skill Match:</strong> {{ res.skill_score }}%</p>
+        <p><strong>Matched Skills:</strong> {{ res.matched_skills }}</p>
+        <p><strong>Missing Skills:</strong> {{ res.missing_skills }}</p>
+    </div>
+    {% endfor %}
+
+</body>
+</html>

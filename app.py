@@ -1,43 +1,26 @@
-from utils import clean_text, calculate_similarity, extract_skills_from_jd, match_resume_skills
-# ------------------Load Files------------------
-with open("sample_data/resume.txt", "r", encoding="utf-8") as file:
-    resume_text = file.read()
+from flask import Flask, render_template
+from utils import extract_skills_from_jd, rank_resumes
 
-with open("sample_data/job_description.txt", "r", encoding="utf-8") as file:
-    job_text = file.read()
+app = Flask(__name__)
 
-# ------------------Clean Text------------------
-resume_cleaned = clean_text(resume_text)
-job_cleaned = clean_text(job_text)
+RESUME_FOLDER = "sample_data/RESUMES"
+JOB_DESCRIPTION_FILE = "sample_data/job_description.txt"
 
-# ------------------Extract Skills------------------
-jd_skills = extract_skills_from_jd(job_cleaned)
-matched_skills, missing_skills = match_resume_skills(resume_cleaned, jd_skills)
 
-# ------------------Calculate Similarity------------------
-match_percentage = calculate_similarity(resume_cleaned, job_cleaned)
+@app.route("/")
+def home():
+    with open(JOB_DESCRIPTION_FILE, "r", encoding="utf-8") as f:
+        job_text = f.read()
 
-# ------------------Output------------------
-print("Resume vs Job Description Match Score:")
-print(f"{match_percentage}%\n")
+    jd_skills = extract_skills_from_jd(job_text)
+    results = rank_resumes(RESUME_FOLDER, job_text, jd_skills)
 
-print("Skills found in Resume:")
-print(matched_skills)
+    return render_template(
+        "index.html",
+        jd_skills=jd_skills,
+        results=results
+    )
 
-print("\nSkills required in Job Description:")
-print(jd_skills)
 
-print("\nMatched Skills:")
-print(matched_skills)
-
-print("\nMissing Skills (from JD):")
-print(missing_skills)
-
-# Skill match percentage
-if len(jd_skills) > 0:
-    skill_match_percentage = (len(matched_skills) / len(jd_skills)) * 100
-else:
-    skill_match_percentage=0
-
-print("\nSkill Match Percentage:")
-print(f"{round(skill_match_percentage, 2)} %")
+if __name__ == "__main__":
+    app.run(debug=True)
