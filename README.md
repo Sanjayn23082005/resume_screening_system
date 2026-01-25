@@ -103,3 +103,41 @@ Skill Match Percentage:
   * Matched and missing skills
 * Successfully tested the application locally at:
   * `http://127.0.0.1:5000/`
+
+
+
+
+## Day 5 – Automated Resume Shortlisting & Multi-Resume Upload
+
+- Implemented **automated resume shortlisting logic**  
+- Designed a **cutoff-based decision system**:
+  - Final Score ≥ 70% → **SHORTLISTED**
+  - Final Score < 70% → **REJECTED**
+- Added **multi-resume upload functionality** through the web interface  
+- Enabled screening for:
+  - Single resume upload  
+  - Multiple resume uploads  
+- Ranked uploaded resumes based on final score  
+- Displayed detailed results including:
+  - Resume name  
+  - Similarity score  
+  - Skill match percentage  
+  - Final score  
+  - Shortlisting status  
+  - Matched skills  
+  - Missing skills  
+- Ensured clean architecture and scalable design  
+
+---
+
+## How the System Works
+
+1. User uploads one or more resumes via the web interface  
+2. Job Description is loaded and processed  
+3. Text data is cleaned using NLP techniques  
+4. TF-IDF converts text into numerical vectors  
+5. Cosine similarity calculates resume–JD similarity  
+6. Skills are extracted and compared  
+7. Final weighted score is calculated  
+8. Resumes are automatically **shortlisted or rejected**  
+9. Results are displayed in a structured table  

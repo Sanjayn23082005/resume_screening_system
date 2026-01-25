@@ -61,12 +61,17 @@ def score_resume(resume_text, job_text, jd_skills):
 
     skill_score = round((len(matched) / len(jd_skills)) * 100, 2) if jd_skills else 0
 
+    # Final weighted score
     final_score = round((0.6 * similarity_score) + (0.4 * skill_score), 2)
+
+    # Shortlisting decision
+    status = "SHORTLISTED" if final_score >= 70 else "REJECTED"
 
     return {
         "similarity_score": similarity_score,
         "skill_score": skill_score,
         "final_score": final_score,
+        "status": status,
         "matched_skills": matched,
         "missing_skills": missing
     }
