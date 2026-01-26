@@ -141,3 +141,24 @@ Skill Match Percentage:
 7. Final weighted score is calculated  
 8. Resumes are automatically **shortlisted or rejected**  
 9. Results are displayed in a structured table  
+
+
+## Day 6 – Final Integration & Output Completion
+
+- Completed the **end-to-end resume screening workflow**
+- Integrated all components into a single working system:
+  - Resume upload through web interface
+  - Automatic job description loading
+  - NLP-based text preprocessing
+  - TF-IDF vectorization
+  - Cosine similarity calculation
+  - Skill extraction and comparison
+- Implemented **final weighted score calculation**:
+  - 60% TF-IDF similarity score
+  - 40% skill match percentage
+- Applied **automatic shortlisting logic**:
+  - Final Score ≥ 70% → **Shortlisted**
+  - Final Score < 70% → **Rejected**
+- Displayed screening results in a **structured tabular format**
+- Ranked resumes based on **final score**
+- Tested the system with **multiple resumes** to ensure correctness

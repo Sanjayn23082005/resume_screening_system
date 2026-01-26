@@ -1,44 +1,42 @@
 from flask import Flask, render_template, request
-from utils import extract_skills_from_jd, rank_resumes
 import os
+from utils import process_resumes, extract_skills_from_jd
 
 app = Flask(__name__)
 
 UPLOAD_FOLDER = "uploads"
-JOB_DESCRIPTION_FILE = "sample_data/job_description.txt"
+JD_FILE = os.path.join("sample_data", "job_description.txt")
 
-# Create uploads folder if it doesn't exist
+app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 
 @app.route("/", methods=["GET", "POST"])
-def home():
-    # Load Job Description
-    with open(JOB_DESCRIPTION_FILE, "r", encoding="utf-8") as f:
-        job_text = f.read()
-
-    jd_skills = extract_skills_from_jd(job_text)
+def index():
     results = []
 
+    # 2️⃣ Load Job Description automatically
+    with open(JD_FILE, "r", encoding="utf-8") as f:
+        job_description = f.read()
+
+    jd_skills = extract_skills_from_jd(job_description)
+
+    # 1️⃣ Upload resumes
     if request.method == "POST":
         files = request.files.getlist("resumes")
 
-        # Remove previously uploaded resumes
-        for file in os.listdir(UPLOAD_FOLDER):
-            os.remove(os.path.join(UPLOAD_FOLDER, file))
-
-        # Save uploaded resumes (single or multiple)
         for file in files:
-            if file and file.filename.endswith(".txt"):
-                save_path = os.path.join(UPLOAD_FOLDER, file.filename)
+            if file.filename:
+                save_path = os.path.join(app.config["UPLOAD_FOLDER"], file.filename)
                 file.save(save_path)
 
-        # Run screening on uploaded resumes
-        if files:
-            results = rank_resumes(UPLOAD_FOLDER, job_text, jd_skills)
+        # 3–8️⃣ Process resumes
+        results = process_resumes(app.config["UPLOAD_FOLDER"], job_description)
 
+    # 9️⃣ Display results
     return render_template(
         "index.html",
+        job_description=job_description,
         jd_skills=jd_skills,
         results=results
     )

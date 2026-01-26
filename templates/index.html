@@ -5,40 +5,45 @@
     <style>
         body {
             font-family: Arial, sans-serif;
-            margin: 40px;
+            background: #f4f6f8;
         }
-
-        h1 {
-            color: #2c3e50;
+        .container {
+            width: 90%;
+            margin: 40px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
         }
-
-        .upload-box {
-            border: 2px dashed #999;
-            padding: 20px;
-            margin-bottom: 30px;
+        textarea {
+            width: 100%;
+            height: 150px;
         }
-
+        button {
+            padding: 10px 20px;
+            background: #007bff;
+            color: white;
+            border: none;
+            margin-top: 10px;
+            cursor: pointer;
+        }
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 20px;
+            margin-top: 25px;
         }
-
         th, td {
-            border: 1px solid #ccc;
+            border: 1px solid #ddd;
             padding: 10px;
             text-align: center;
         }
-
         th {
-            background-color: #f4f4f4;
+            background: #007bff;
+            color: white;
         }
-
         .shortlisted {
             color: green;
             font-weight: bold;
         }
-
         .rejected {
             color: red;
             font-weight: bold;
@@ -47,53 +52,52 @@
 </head>
 <body>
 
-    <h1>Resume Screening & Shortlisting System</h1>
+<div class="container">
+    <h2>📄 Resume Screening & Skill Matching System</h2>
 
-    <h3>Required Skills from Job Description:</h3>
-    <p>
-        {% for skill in jd_skills %}
-            <b>{{ skill }}</b>{% if not loop.last %}, {% endif %}
-        {% endfor %}
-    </p>
+    <h3>Job Description</h3>
+    <textarea readonly>{{ job_description }}</textarea>
 
-    <div class="upload-box">
-        <h3>Upload Resumes (.txt only)</h3>
-        <form method="POST" enctype="multipart/form-data">
-            <input type="file" name="resumes" multiple required>
-            <br><br>
-            <button type="submit">Screen Resumes</button>
-        </form>
-    </div>
+    <p><strong>Required Skills:</strong> {{ jd_skills | join(", ") }}</p>
+    <p><strong>Shortlisting Rule:</strong> Final Score ≥ 70%</p>
+
+    <form method="POST" enctype="multipart/form-data">
+        <h3>📤 Upload Resumes</h3>
+        <input type="file" name="resumes" multiple required>
+        <br>
+        <button type="submit">Screen Resumes</button>
+    </form>
 
     {% if results %}
-    <h2>Screening Results</h2>
+    <h3>📊 Screening Results</h3>
 
     <table>
         <tr>
             <th>Resume</th>
             <th>Similarity %</th>
             <th>Skill Match %</th>
-            <th>Final Score %</th>
-            <th>Status</th>
+            <th>Final Score</th>
             <th>Matched Skills</th>
             <th>Missing Skills</th>
+            <th>Status</th>
         </tr>
 
         {% for r in results %}
         <tr>
             <td>{{ r.resume }}</td>
-            <td>{{ r.similarity_score }}</td>
+            <td>{{ r.similarity }}</td>
             <td>{{ r.skill_score }}</td>
             <td>{{ r.final_score }}</td>
-            <td class="{{ 'shortlisted' if r.status == 'SHORTLISTED' else 'rejected' }}">
+            <td>{{ r.matched | join(", ") }}</td>
+            <td>{{ r.missing | join(", ") }}</td>
+            <td class="{{ 'shortlisted' if r.status == 'Shortlisted' else 'rejected' }}">
                 {{ r.status }}
             </td>
-            <td>{{ r.matched_skills | join(", ") }}</td>
-            <td>{{ r.missing_skills | join(", ") }}</td>
         </tr>
         {% endfor %}
     </table>
     {% endif %}
+</div>
 
 </body>
 </html>

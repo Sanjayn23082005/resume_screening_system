@@ -2,90 +2,84 @@ import os
 import re
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
+from docx import Document
+
+SHORTLIST_THRESHOLD = 70
 
 
-# ------------------ Load Resumes ------------------
-def load_resumes(resume_folder):
-    resumes = {}
-    for file in os.listdir(resume_folder):
-        if file.endswith(".txt"):
-            with open(os.path.join(resume_folder, file), "r", encoding="utf-8") as f:
-                resumes[file] = f.read()
-    return resumes
-
-
-# ------------------ Text Cleaning ------------------
+# 3️⃣ Text preprocessing using NLP techniques
 def clean_text(text):
     text = text.lower()
-    text = re.sub(r"[^a-z\s]", "", text)
+    text = re.sub(r"[^a-z\s]", " ", text)
     text = re.sub(r"\s+", " ", text).strip()
     return text
 
 
-# ------------------ TF-IDF Similarity ------------------
-def calculate_similarity(resume_text, job_text):
+def read_resume(file_path):
+    if file_path.endswith(".txt"):
+        with open(file_path, "r", encoding="utf-8", errors="ignore") as f:
+            return f.read()
+
+    if file_path.endswith(".docx"):
+        doc = Document(file_path)
+        return " ".join(p.text for p in doc.paragraphs)
+
+    return ""
+
+
+# 4–5️⃣ TF-IDF + Cosine Similarity
+def calculate_similarity(resume_text, jd_text):
     vectorizer = TfidfVectorizer(stop_words="english")
-    tfidf_matrix = vectorizer.fit_transform([resume_text, job_text])
-    score = cosine_similarity(tfidf_matrix[0:1], tfidf_matrix[1:2])
-    return round(score[0][0] * 100, 2)
+    vectors = vectorizer.fit_transform([resume_text, jd_text])
+    similarity = cosine_similarity(vectors[0:1], vectors[1:2])[0][0]
+    return round(similarity * 100, 2)
 
 
-# ------------------ JD Skill Extraction ------------------
+# 6️⃣ Skill extraction
 def extract_skills_from_jd(jd_text):
     jd_text = clean_text(jd_text)
-
     skills = [
-        "python", "java", "c", "c++", "sql",
-        "machine learning", "deep learning",
-        "data science", "nlp", "flask",
-        "django", "html", "css", "javascript",
-        "react", "node", "aws", "docker", "git"
+        "python", "java", "c", "sql", "machine learning",
+        "data science", "aws", "flask", "django",
+        "html", "css", "javascript", "react", "node"
     ]
-
     return [skill for skill in skills if skill in jd_text]
 
 
-# ------------------ Resume Skill Matching ------------------
-def match_resume_skills(resume_text, jd_skills):
+def match_skills(resume_text, jd_skills):
     resume_text = clean_text(resume_text)
-    matched = [skill for skill in jd_skills if skill in resume_text]
-    missing = [skill for skill in jd_skills if skill not in resume_text]
+    matched = [s for s in jd_skills if s in resume_text]
+    missing = [s for s in jd_skills if s not in resume_text]
     return matched, missing
 
 
-# ------------------ Score One Resume ------------------
-def score_resume(resume_text, job_text, jd_skills):
-    similarity_score = calculate_similarity(resume_text, job_text)
-
-    matched, missing = match_resume_skills(resume_text, jd_skills)
-
-    skill_score = round((len(matched) / len(jd_skills)) * 100, 2) if jd_skills else 0
-
-    # Final weighted score
-    final_score = round((0.6 * similarity_score) + (0.4 * skill_score), 2)
-
-    # Shortlisting decision
-    status = "SHORTLISTED" if final_score >= 70 else "REJECTED"
-
-    return {
-        "similarity_score": similarity_score,
-        "skill_score": skill_score,
-        "final_score": final_score,
-        "status": status,
-        "matched_skills": matched,
-        "missing_skills": missing
-    }
-
-
-# ------------------ Rank All Resumes ------------------
-def rank_resumes(resume_folder, job_text, jd_skills):
-    resumes = load_resumes(resume_folder)
+# 7–8️⃣ Final scoring and shortlisting
+def process_resumes(upload_folder, jd_text):
     results = []
+    jd_skills = extract_skills_from_jd(jd_text)
 
-    for name, text in resumes.items():
-        data = score_resume(text, job_text, jd_skills)
-        data["resume"] = name
-        results.append(data)
+    for file_name in os.listdir(upload_folder):
+        file_path = os.path.join(upload_folder, file_name)
 
+        resume_text = read_resume(file_path)
+        resume_text = clean_text(resume_text)
+
+        similarity = calculate_similarity(resume_text, jd_text)
+        matched, missing = match_skills(resume_text, jd_skills)
+
+        skill_score = (len(matched) / len(jd_skills)) * 100 if jd_skills else 0
+        final_score = round((0.6 * similarity) + (0.4 * skill_score), 2)
+
+        results.append({
+            "resume": file_name,
+            "similarity": similarity,
+            "skill_score": round(skill_score, 2),
+            "final_score": final_score,
+            "matched": matched,
+            "missing": missing,
+            "status": "Shortlisted" if final_score >= SHORTLIST_THRESHOLD else "Rejected"
+        })
+
+    # Sort resumes by final score
     results.sort(key=lambda x: x["final_score"], reverse=True)
     return results
