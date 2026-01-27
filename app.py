@@ -16,20 +16,20 @@ def index():
     job_description = ""
 
     if request.method == "POST":
-        # Job Description from user
+        # --->Job Description from user
         job_description = request.form.get("job_description", "")
 
         if job_description.strip():
             jd_skills = extract_skills_from_jd(job_description)
 
-        # Upload resumes
+        # ---->Upload resumes
         files = request.files.getlist("resumes")
         for file in files:
             if file.filename:
                 save_path = os.path.join(app.config["UPLOAD_FOLDER"], file.filename)
                 file.save(save_path)
 
-        # Process resumes
+        # --->Process resumes
         results = process_resumes(app.config["UPLOAD_FOLDER"], job_description)
 
     return render_template(
