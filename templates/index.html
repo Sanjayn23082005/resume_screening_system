@@ -23,7 +23,6 @@
             background: #007bff;
             color: white;
             border: none;
-            margin-top: 10px;
             cursor: pointer;
         }
         table {
@@ -53,24 +52,28 @@
 <body>
 
 <div class="container">
-    <h2>📄 Resume Screening & Skill Matching System</h2>
-
-    <h3>Job Description</h3>
-    <textarea readonly>{{ job_description }}</textarea>
-
-    <p><strong>Required Skills:</strong> {{ jd_skills | join(", ") }}</p>
-    <p><strong>Shortlisting Rule:</strong> Final Score ≥ 70%</p>
+    <h2> Resume Screening & Skill Matching System</h2>
 
     <form method="POST" enctype="multipart/form-data">
-        <h3>📤 Upload Resumes</h3>
+
+        <h3> Enter Job Description</h3>
+        <textarea name="job_description" required>{{ job_description }}</textarea>
+
+        {% if jd_skills %}
+            <p><strong>Extracted Skills:</strong> {{ jd_skills | join(", ") }}</p>
+        {% endif %}
+
+        <p><strong>Shortlisting Rule:</strong> Final Score ≥ 70%</p>
+
+        <h3>Upload Resumes</h3>
         <input type="file" name="resumes" multiple required>
-        <br>
+        <br><br>
+
         <button type="submit">Screen Resumes</button>
     </form>
 
     {% if results %}
-    <h3>📊 Screening Results</h3>
-
+    <h3>Screening Results</h3>
     <table>
         <tr>
             <th>Resume</th>
